@@ -1,56 +1,134 @@
-# VProfile Automated Provisioning
+````markdown
+# 🚀 VProfile Automated Provisioning
 
-Automated multi-VM infrastructure provisioning for the VProfile application using **Vagrant** and **VirtualBox**.
+> **Automated multi-tier infrastructure provisioning using Vagrant, VirtualBox, and Bash scripting.**
 
-This project provisions a complete multi-tier application environment with separate virtual machines for the database, cache, message broker, application server, and web server.
+This project demonstrates the deployment of a complete **multi-tier web application infrastructure** using Infrastructure as Code principles.
+
+The environment is fully provisioned with **Vagrant** and **VirtualBox**, consisting of five independent virtual machines responsible for web traffic management, application processing, database storage, caching, and message brokering.
+
+The entire infrastructure can be created from scratch with a single command:
+
+```bash
+vagrant up
+````
+
+This project demonstrates how multiple services can be deployed, configured, and connected together in a reproducible infrastructure environment.
 
 ---
 
-## Architecture
+## 🎯 Project Objective
+
+The objective of this project is to automate the deployment of a distributed application infrastructure while demonstrating practical DevOps and Linux system administration concepts.
+
+Instead of manually installing and configuring each server, the infrastructure is defined as code and can be recreated consistently using:
+
+```bash
+vagrant up
+```
+
+The complete environment can also be destroyed and rebuilt at any time:
+
+```bash
+vagrant destroy -f
+vagrant up
+```
+
+This approach provides a **repeatable, consistent, and automated infrastructure deployment workflow**.
+
+---
+
+## 🏗️ Infrastructure Architecture
 
 ```text
-                              Users
-                                |
-                                v
-                       +----------------+
-                       |     web01      |
-                       |      Nginx     |
-                       | 192.168.56.11  |
-                       +--------+-------+
-                                |
-                                | HTTP :80
-                                v
-                       +----------------+
-                       |     app01      |
-                       | Apache Tomcat  |
-                       | 192.168.56.12  |
-                       +--------+-------+
-                                |
-             +------------------+------------------+
-             |                  |                 |
-             v                  v                 v
-      +-------------+    +-------------+   +-------------+
-      |    db01     |    |    mc01     |   |    rmq01    |
-      |    MySQL    |    |  Memcached  |   |  RabbitMQ   |
-      |192.168.56.15|    |192.168.56.14|   |192.168.56.13|
-      +-------------+    +-------------+   +-------------+
+                              ┌──────────────┐
+                              │    USERS     │
+                              └──────┬───────┘
+                                     │
+                                     │ HTTP :80
+                                     ▼
+                         ┌──────────────────────┐
+                         │        web01         │
+                         │        NGINX          │
+                         │   Reverse Proxy       │
+                         │   192.168.56.11       │
+                         └──────────┬───────────┘
+                                    │
+                                    │ HTTP :8080
+                                    ▼
+                         ┌──────────────────────┐
+                         │        app01         │
+                         │    Apache Tomcat     │
+                         │   VProfile Application│
+                         │   192.168.56.12       │
+                         └──────────┬───────────┘
+                                    │
+                 ┌──────────────────┼──────────────────┐
+                 │                  │                  │
+                 ▼                  ▼                  ▼
+        ┌────────────────┐ ┌────────────────┐ ┌────────────────┐
+        │      db01      │ │      mc01      │ │      rmq01      │
+        │      MySQL     │ │   Memcached    │ │    RabbitMQ    │
+        │ 192.168.56.15  │ │ 192.168.56.14  │ │ 192.168.56.13  │
+        └────────────────┘ └────────────────┘ └────────────────┘
 ```
 
 ---
 
-## Overview
+## 🔄 Request Flow
 
-The infrastructure consists of five virtual machines:
+```text
+User
+  │
+  ▼
+Nginx Reverse Proxy
+(web01:80)
+  │
+  ▼
+Apache Tomcat
+(app01:8080)
+  │
+  ├──► MySQL
+  │    (db01:3306)
+  │
+  ├──► Memcached
+  │    (mc01:11211)
+  │
+  └──► RabbitMQ
+       (rmq01:5672)
+```
 
-| VM | Role | Operating System | Private IP |
-|---|---|---|---|
-| `web01` | Nginx Reverse Proxy | Ubuntu 22.04 | `192.168.56.11` |
-| `app01` | Apache Tomcat Application Server | CentOS 9 | `192.168.56.12` |
-| `rmq01` | RabbitMQ Message Broker | CentOS 9 | `192.168.56.13` |
-| `mc01` | Memcached Cache Server | CentOS 9 | `192.168.56.14` |
-| `db01` | MySQL Database Server | CentOS 9 | `192.168.56.15` |
+---
 
-All virtual machines communicate through the private network:
+## 💡 Key Features
+
+* Automated multi-VM infrastructure provisioning.
+* Infrastructure as Code using Vagrant.
+* Isolated services running on separate virtual machines.
+* Private networking between infrastructure components.
+* Automated service installation and configuration.
+* Nginx reverse proxy implementation.
+* Apache Tomcat application deployment.
+* MySQL database provisioning.
+* Memcached caching service.
+* RabbitMQ message broker.
+* Automated application build and deployment using Maven.
+* Hostname management using Vagrant Hostmanager.
+* Reproducible infrastructure environment.
+
+---
+
+## 🖥️ Infrastructure Overview
+
+| VM      | Role               | Technology    | Operating System | Private IP      |
+| ------- | ------------------ | ------------- | ---------------- | --------------- |
+| `web01` | Reverse Proxy      | Nginx         | Ubuntu 22.04     | `192.168.56.11` |
+| `app01` | Application Server | Apache Tomcat | CentOS 9         | `192.168.56.12` |
+| `rmq01` | Message Broker     | RabbitMQ      | CentOS 9         | `192.168.56.13` |
+| `mc01`  | Cache Server       | Memcached     | CentOS 9         | `192.168.56.14` |
+| `db01`  | Database Server    | MySQL         | CentOS 9         | `192.168.56.15` |
+
+All virtual machines communicate through the following private network:
 
 ```text
 192.168.56.0/24
@@ -58,23 +136,43 @@ All virtual machines communicate through the private network:
 
 ---
 
-## Technologies
+## 🛠️ Technologies & Tools
 
-- Vagrant
-- VirtualBox
-- Nginx
-- Apache Tomcat
-- MySQL
-- Memcached
-- RabbitMQ
-- Java
-- Maven
-- Bash
-- Git
+### Infrastructure
+
+* Vagrant
+* VirtualBox
+* Infrastructure as Code
+
+### Operating Systems
+
+* Ubuntu 22.04
+* CentOS 9
+
+### Web & Application Layer
+
+* Nginx
+* Apache Tomcat
+* Java
+* Maven
+
+### Data & Messaging
+
+* MySQL
+* Memcached
+* RabbitMQ
+
+### Automation & Administration
+
+* Bash Scripting
+* Git
+* Linux System Administration
+* systemd
+* TCP/IP Networking
 
 ---
 
-## Project Structure
+## 📁 Project Structure
 
 ```text
 .
@@ -88,27 +186,32 @@ All virtual machines communicate through the private network:
 └── README.md
 ```
 
-### Provisioning Scripts
+---
 
-| File | Description |
-|---|---|
-| `Vagrantfile` | Defines and configures all virtual machines |
-| `mysql.sh` | Installs and configures the MySQL database server |
-| `memcache.sh` | Installs and configures Memcached |
-| `rabbitmq.sh` | Installs and configures RabbitMQ |
-| `tomcat.sh` | Installs Java, Tomcat, Maven, builds, and deploys the application |
-| `nginx.sh` | Installs and configures Nginx as a reverse proxy |
-| `application.properties` | Application configuration file |
+## 📜 Provisioning Components
+
+| File                     | Responsibility                                                                |
+| ------------------------ | ----------------------------------------------------------------------------- |
+| `Vagrantfile`            | Defines the virtual machines, networking, hostnames, and provisioning process |
+| `mysql.sh`               | Installs and configures the MySQL database server                             |
+| `memcache.sh`            | Installs and configures Memcached                                             |
+| `rabbitmq.sh`            | Installs and configures RabbitMQ                                              |
+| `tomcat.sh`              | Installs Java, Tomcat, Maven, builds, and deploys the application             |
+| `nginx.sh`               | Installs and configures Nginx as a reverse proxy                              |
+| `application.properties` | Defines application service configuration                                     |
+| `README.md`              | Project documentation and operational guide                                   |
 
 ---
 
-## Prerequisites
+# 🚀 Getting Started
+
+## 📋 Prerequisites
 
 Before running this project, make sure the following software is installed:
 
-- [Vagrant](https://developer.hashicorp.com/vagrant)
-- [VirtualBox](https://www.virtualbox.org/)
-- [Git](https://git-scm.com/)
+* [Vagrant](https://developer.hashicorp.com/vagrant)
+* [VirtualBox](https://www.virtualbox.org/)
+* [Git](https://git-scm.com/)
 
 Verify the installation:
 
@@ -126,9 +229,7 @@ git --version
 
 ---
 
-## Getting Started
-
-### 1. Clone the Repository
+## 1️⃣ Clone the Repository
 
 ```bash
 git clone https://github.com/yudhaafrizarevi/vprofile-automated-provisioning.git
@@ -140,11 +241,9 @@ Move into the project directory:
 cd vprofile-automated-provisioning
 ```
 
-> Replace the repository URL above with your actual GitHub repository URL if necessary.
-
 ---
 
-### 2. Start the Environment
+## 2️⃣ Start the Environment
 
 Run:
 
@@ -159,7 +258,7 @@ Vagrant will automatically:
 3. Assign hostnames and IP addresses.
 4. Install the required services.
 5. Configure the application environment.
-6. Deploy the VProfile application.
+6. Build and deploy the application.
 
 The provisioning process includes:
 
@@ -173,9 +272,41 @@ web01 → Nginx Reverse Proxy
 
 ---
 
-## Verify the Virtual Machines
+## 🚀 Deployment Workflow
 
-Check the status of all virtual machines:
+```text
+vagrant up
+     │
+     ▼
+Create Virtual Machines
+     │
+     ▼
+Configure Private Networking
+     │
+     ▼
+Configure Hostnames
+     │
+     ▼
+Install Infrastructure Services
+     │
+     ├──► MySQL
+     ├──► Memcached
+     ├──► RabbitMQ
+     ├──► Apache Tomcat
+     └──► Nginx
+     │
+     ▼
+Build & Deploy Application
+     │
+     ▼
+Application Ready
+```
+
+---
+
+# 🖥️ Virtual Machine Management
+
+## Check the Status of All Virtual Machines
 
 ```bash
 vagrant status
@@ -227,31 +358,45 @@ vagrant ssh web01
 
 ---
 
-## Service Verification
+# 🔧 Service Verification
 
-### MySQL
+## 🗄️ MySQL
+
+Access the database server:
 
 ```bash
 vagrant ssh db01
 ```
 
+Check the MySQL service:
+
 ```bash
 sudo systemctl status mysqld
 ```
 
+Check port `3306`:
+
+```bash
+sudo ss -tulpn | grep 3306
+```
+
 ---
 
-### Memcached
+## ⚡ Memcached
+
+Access the Memcached server:
 
 ```bash
 vagrant ssh mc01
 ```
 
+Check the service:
+
 ```bash
 sudo systemctl status memcached
 ```
 
-Check the listening port:
+Check port `11211`:
 
 ```bash
 sudo ss -tulpn | grep 11211
@@ -259,17 +404,21 @@ sudo ss -tulpn | grep 11211
 
 ---
 
-### RabbitMQ
+## 🐇 RabbitMQ
+
+Access the RabbitMQ server:
 
 ```bash
 vagrant ssh rmq01
 ```
 
+Check the service:
+
 ```bash
 sudo systemctl status rabbitmq-server
 ```
 
-Check the listening port:
+Check port `5672`:
 
 ```bash
 sudo ss -tulpn | grep 5672
@@ -277,7 +426,9 @@ sudo ss -tulpn | grep 5672
 
 ---
 
-### Apache Tomcat
+## ☕ Apache Tomcat
+
+Access the application server:
 
 ```bash
 vagrant ssh app01
@@ -295,7 +446,7 @@ Check port `8080`:
 sudo ss -tulpn | grep 8080
 ```
 
-Test the application:
+Test the application locally:
 
 ```bash
 curl http://localhost:8080
@@ -303,7 +454,9 @@ curl http://localhost:8080
 
 ---
 
-### Nginx
+## 🌐 Nginx
+
+Access the web server:
 
 ```bash
 vagrant ssh web01
@@ -323,9 +476,9 @@ curl http://app01:8080
 
 ---
 
-## Test Connectivity Between Services
+# 🔗 Test Connectivity Between Services
 
-### Test Application Server from Web Server
+## Test Application Server from Web Server
 
 From `web01`:
 
@@ -335,7 +488,7 @@ curl http://app01:8080
 
 ---
 
-### Test RabbitMQ Connectivity
+## Test RabbitMQ Connectivity
 
 From `app01`:
 
@@ -351,7 +504,7 @@ Connection to rmq01 5672 port [tcp/amqp] succeeded!
 
 ---
 
-### Test Memcached Connectivity
+## Test Memcached Connectivity
 
 From `app01`:
 
@@ -361,7 +514,7 @@ nc -vzw 3 mc01 11211
 
 ---
 
-### Test MySQL Connectivity
+## Test MySQL Connectivity
 
 From `app01`:
 
@@ -371,74 +524,76 @@ nc -vzw 3 db01 3306
 
 ---
 
-## Application Access
+# 🌍 Application Access
 
-Once all services are running, access the application through the Nginx server:
+Once all services are running successfully, access the application through the Nginx reverse proxy:
 
 ```text
 http://192.168.56.11
 ```
 
-The request flow is:
+The complete request flow:
 
 ```text
 Client
-   |
-   v
-Nginx (web01:80)
-   |
-   v
-Tomcat (app01:8080)
-   |
-   +------------------+
-   |                  |
-   v                  v
-MySQL           Memcached
-(db01)           (mc01)
-
-   |
-   v
-RabbitMQ
-(rmq01)
+   │
+   ▼
+Nginx Reverse Proxy
+web01:80
+   │
+   ▼
+Apache Tomcat
+app01:8080
+   │
+   ├──► MySQL
+   │    db01:3306
+   │
+   ├──► Memcached
+   │    mc01:11211
+   │
+   └──► RabbitMQ
+        rmq01:5672
 ```
 
 ---
 
-## Nginx Reverse Proxy
+# 🔀 Nginx Reverse Proxy
 
-Nginx is configured as a reverse proxy.
+Nginx is configured as the reverse proxy for the application.
 
 The request flow is:
 
 ```text
 Client
-   |
-   v
+   │
+   ▼
 web01:80
-   |
-   v
+   │
+   ▼
 app01:8080
 ```
 
-Nginx forwards incoming HTTP requests to the Tomcat application server running on `app01`.
+Nginx receives incoming HTTP requests and forwards them to the Apache Tomcat application server.
+
+This separates the public-facing web layer from the application layer.
 
 ---
 
-## Network Configuration
+# 🌐 Network Configuration
 
-The Vagrant environment uses a private network:
+The Vagrant environment uses the following private network:
 
 ```text
 192.168.56.0/24
 ```
 
-| Hostname | IP Address |
-|---|---|
-| `web01` | `192.168.56.11` |
-| `app01` | `192.168.56.12` |
-| `rmq01` | `192.168.56.13` |
-| `mc01` | `192.168.56.14` |
-| `db01` | `192.168.56.15` |
+| Hostname | IP Address      |
+| -------- | --------------- |
+| `web01`  | `192.168.56.11` |
+| `app01`  | `192.168.56.12` |
+| `rmq01`  | `192.168.56.13` |
+| `mc01`   | `192.168.56.14` |
+| `db01`   | `192.168.56.15` |
 
 Hostnames are managed using Vagrant Hostmanager.
 
@@ -454,69 +609,89 @@ Example:
 
 ---
 
-## Useful Vagrant Commands
+# 🧰 Useful Vagrant Commands
 
-### Start All Virtual Machines
+## Start All Virtual Machines
 
 ```bash
 vagrant up
 ```
 
-### Start a Specific Virtual Machine
+---
+
+## Start a Specific Virtual Machine
 
 ```bash
 vagrant up app01
 ```
 
-### Check VM Status
+---
+
+## Check VM Status
 
 ```bash
 vagrant status
 ```
 
-### SSH into a VM
+---
+
+## SSH into a VM
 
 ```bash
 vagrant ssh app01
 ```
 
-### Re-run Provisioning for All VMs
+---
+
+## Re-run Provisioning for All VMs
 
 ```bash
 vagrant provision
 ```
 
-### Re-run Provisioning for a Specific VM
+---
+
+## Re-run Provisioning for a Specific VM
 
 ```bash
 vagrant provision app01
 ```
 
-### Reload a VM
+---
+
+## Reload a VM
 
 ```bash
 vagrant reload app01
 ```
 
-### Reload and Re-run Provisioning
+---
+
+## Reload and Re-run Provisioning
 
 ```bash
 vagrant reload app01 --provision
 ```
 
-### Stop All Virtual Machines
+---
+
+## Stop All Virtual Machines
 
 ```bash
 vagrant halt
 ```
 
-### Destroy All Virtual Machines
+---
+
+## Destroy All Virtual Machines
 
 ```bash
 vagrant destroy -f
 ```
 
-### Rebuild the Entire Environment
+---
+
+## Rebuild the Entire Environment
 
 ```bash
 vagrant destroy -f
@@ -525,30 +700,9 @@ vagrant up
 
 ---
 
-## Infrastructure as Code
+# 🔍 Troubleshooting
 
-This project demonstrates the Infrastructure as Code concept.
-
-Instead of manually installing and configuring every service, the entire environment can be provisioned using:
-
-```bash
-vagrant up
-```
-
-The environment can also be recreated using:
-
-```bash
-vagrant destroy -f
-vagrant up
-```
-
-This provides a consistent and repeatable infrastructure setup.
-
----
-
-## Troubleshooting
-
-### Check the Status of All VMs
+## Check the Status of All VMs
 
 ```bash
 vagrant status
@@ -556,7 +710,7 @@ vagrant status
 
 ---
 
-### Check Tomcat Logs
+## Check Tomcat Logs
 
 ```bash
 sudo journalctl -u tomcat -n 50 --no-pager
@@ -564,7 +718,7 @@ sudo journalctl -u tomcat -n 50 --no-pager
 
 ---
 
-### Check Nginx Logs
+## Check Nginx Logs
 
 ```bash
 sudo tail -f /var/log/nginx/error.log
@@ -572,7 +726,7 @@ sudo tail -f /var/log/nginx/error.log
 
 ---
 
-### Check RabbitMQ Logs
+## Check RabbitMQ Logs
 
 ```bash
 sudo journalctl -u rabbitmq-server -n 50 --no-pager
@@ -580,7 +734,7 @@ sudo journalctl -u rabbitmq-server -n 50 --no-pager
 
 ---
 
-### Check MySQL Logs
+## Check MySQL Logs
 
 ```bash
 sudo journalctl -u mysqld -n 50 --no-pager
@@ -588,7 +742,15 @@ sudo journalctl -u mysqld -n 50 --no-pager
 
 ---
 
-### Check Listening Ports
+## Check Memcached Logs
+
+```bash
+sudo journalctl -u memcached -n 50 --no-pager
+```
+
+---
+
+## Check Listening Ports
 
 ```bash
 sudo ss -tulpn
@@ -596,7 +758,11 @@ sudo ss -tulpn
 
 ---
 
-### Test Hostname Resolution
+## Test Hostname Resolution
+
+```bash
+getent hosts web01
+```
 
 ```bash
 getent hosts app01
@@ -616,50 +782,103 @@ getent hosts rmq01
 
 ---
 
-## Security Notes
+# 🔐 Security Considerations
 
-This project is intended for learning and development purposes.
+This project is intended for educational and portfolio purposes.
 
 For production environments:
 
-- Do not use default passwords.
-- Do not commit sensitive credentials to public repositories.
-- Use environment variables or a secret management system.
-- Restrict network access using firewall rules.
-- Use encrypted connections where appropriate.
-- Use production-ready database and application configurations.
+* Do not use default passwords.
+* Do not commit sensitive credentials to public repositories.
+* Use environment variables or a secret management system.
+* Restrict network access using firewall rules.
+* Use encrypted connections where appropriate.
+* Apply the principle of least privilege.
+* Use production-ready database and application configurations.
 
-> Make sure sensitive passwords and credentials are not exposed in public repositories.
+> ⚠️ **Important:** Make sure sensitive passwords and credentials are not exposed in public repositories.
 
 ---
 
-## Learning Objectives
+# 🎓 Learning Objectives
 
 This project demonstrates:
 
-- Multi-VM infrastructure provisioning with Vagrant.
-- Infrastructure as Code principles.
-- Linux system administration.
-- Network configuration between virtual machines.
-- Nginx reverse proxy configuration.
-- Apache Tomcat application deployment.
-- MySQL database provisioning.
-- Memcached configuration.
-- RabbitMQ configuration.
-- Automated application deployment using Maven.
-- Service management using `systemctl`.
-- Basic DevOps workflow automation.
+* Multi-VM infrastructure provisioning with Vagrant.
+* Infrastructure as Code principles.
+* Linux system administration.
+* Network configuration between virtual machines.
+* Nginx reverse proxy configuration.
+* Apache Tomcat application deployment.
+* MySQL database provisioning.
+* Memcached configuration.
+* RabbitMQ configuration.
+* Automated application deployment using Maven.
+* Service management using `systemctl`.
+* Basic DevOps workflow automation.
+* Troubleshooting Linux services and networking.
+* Reproducible infrastructure deployment.
 
 ---
 
-## Author
+# 📈 Skills Demonstrated
 
-**Yudha Afriza Revi**
+## Infrastructure & DevOps
 
-GitHub: [@yudhaafrizarevi](https://github.com/yudhaafrizarevi)
+* Infrastructure as Code
+* Automated provisioning
+* Multi-VM environment design
+* Reproducible infrastructure deployment
+* Service orchestration fundamentals
+
+## Linux Administration
+
+* Package management
+* Service management with `systemctl`
+* Log analysis
+* Network troubleshooting
+* Port verification
+* Hostname resolution
+
+## Networking
+
+* Private network configuration
+* Inter-server communication
+* Reverse proxy architecture
+* TCP port verification
+* Service connectivity testing
+
+## Application Deployment
+
+* Java application deployment
+* Apache Tomcat configuration
+* Maven build automation
+* Nginx reverse proxy configuration
 
 ---
 
-## License
+# 👨‍💻 Author
+
+## Yudha Afriza Revi
+
+DevOps and Cloud Infrastructure enthusiast focused on:
+
+* Linux System Administration
+* Infrastructure as Code
+* Automation
+* Virtualization
+* Networking
+* Application Deployment
+
+🔗 GitHub:
+
+https://github.com/yudhaafrizarevi
+
+---
+
+# 📄 License
 
 This project is intended for educational and portfolio purposes.
+
+```
+```
